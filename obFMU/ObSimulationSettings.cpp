@@ -1,4 +1,5 @@
 #include "ObSimulationSettings.h"
+#include <cstdlib>
 
 namespace OB{
 	SimulationSettings::SimulationSettings(){
@@ -20,6 +21,8 @@ namespace OB{
 		m_userMovementResultFilename = "";
 		m_useEPLaunch = false;
 		m_shouldExportCSVResults = true;
+		m_hasRandomSeed = false;
+		m_randomSeed = 0;
 	};
 	SimulationSettings::~SimulationSettings(){};
 	SimulationSettings::SimulationSettings(const SimulationSettings& other):Object(other){
@@ -34,6 +37,8 @@ namespace OB{
 		m_userMovementResultFilename = other.m_userMovementResultFilename;
 		m_useEPLaunch = other.m_useEPLaunch;
 		m_shouldExportCSVResults = other.m_shouldExportCSVResults;
+		m_hasRandomSeed = other.m_hasRandomSeed;
+		m_randomSeed = other.m_randomSeed;
 	};
 	SimulationSettings& SimulationSettings::operator= (const SimulationSettings& other){
 		if(this != &other){
@@ -49,6 +54,8 @@ namespace OB{
 			m_userMovementResultFilename = other.m_userMovementResultFilename;
 			m_useEPLaunch = other.m_useEPLaunch;
 			m_shouldExportCSVResults = other.m_shouldExportCSVResults;
+			m_hasRandomSeed = other.m_hasRandomSeed;
+			m_randomSeed = other.m_randomSeed;
 		}
 		return *this;
 	};	
@@ -130,6 +137,17 @@ namespace OB{
 					error+= "Wrong value for DoMovementCalculation. Should be Yes or No.\n";
 					return false;
 				}
+			}else if(!strcmp(child->Value(),"RandomSeed")) {
+				/// Digits only, within the 32-bit unsigned range
+				string text = childElement->GetText() != NULL ? childElement->GetText() : "";
+				bool isValid = !text.empty() && text.size() <= 10 && text.find_first_not_of("0123456789") == string::npos;
+				unsigned long long seed = isValid ? strtoull(text.c_str(), NULL, 10) : 0;
+				if(!isValid || seed > 4294967295ULL){
+					error+= "Wrong value for RandomSeed. Should be an integer from 0 to 4294967295.\n";
+					return false;
+				}
+				m_randomSeed = (unsigned int)seed;
+				m_hasRandomSeed = true;
 			}else if(!strcmp(child->Value(),"UserMovementResultFilename")) {
 				if(childElement->GetText() != NULL){
 					m_userMovementResultFilename = childElement->GetText();
@@ -218,6 +236,12 @@ namespace OB{
 	};
 
 	
+	bool	SimulationSettings::hasRandomSeed(){
+		return m_hasRandomSeed;
+	};
+	unsigned int	SimulationSettings::getRandomSeed(){
+		return m_randomSeed;
+	};
 	bool	SimulationSettings::isDebugMode(){
 		return m_isDebugMode;
 	};

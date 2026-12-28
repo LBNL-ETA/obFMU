@@ -44,6 +44,10 @@ namespace OB{
 
 		bool    shouldExportCSVResults();
 
+		/// Optional RandomSeed element. If it is not set, the clock is used as the seed.
+		bool			hasRandomSeed();
+		unsigned int	getRandomSeed();
+
 		void	display();
 
 		bool	checkSimulationPeriod(string startTime, string endTime, int numberOfStepsPerHour, int& totalNumberOfSteps, string& error);
@@ -62,6 +66,9 @@ namespace OB{
 		bool		m_shouldExportCSVResults;
 
 		bool		m_useEPLaunch;
+
+		bool			m_hasRandomSeed;
+		unsigned int	m_randomSeed;
 		
 		map<string, int>	DAYOFWEEKNAMES;
 		/// 0 - Sunday, 1- Monday, 6- Saturday;
