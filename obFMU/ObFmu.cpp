@@ -174,7 +174,7 @@ FMI2_Export fmi2Component fmi2Instantiate(fmi2String instanceName,fmi2Type fmuTy
 
 		string error;
 		if(!obInstance->readObXML(obXMLFilename.c_str(),error)){
-			functions->logger(NULL, instanceName, fmi2Error, "error", "Fail to load obXML.xml file from %s. Error: %s",obXMLFilename.c_str(), error);
+			functions->logger(NULL, instanceName, fmi2Error, "error", "Fail to load obXML.xml file from %s. Error: %s",obXMLFilename.c_str(), error.c_str());
 			return NULL;
 		}
 
@@ -659,7 +659,7 @@ fmiComponent DllExport fmi2Instantiate(fmiString  instanceName, fmiString  GUID,
 
 		string error;
 		if(!obInstance->readObXML(obXMLFilename.c_str(),error)){
-			functions.logger(NULL, instanceName, fmiError, "error", "Fail to load obXML.xml file from %s. Error: %s",obXMLFilename.c_str(), error);
+			functions.logger(NULL, instanceName, fmiError, "error", "Fail to load obXML.xml file from %s. Error: %s",obXMLFilename.c_str(), error.c_str());
 			return NULL;
 		}
 

@@ -20,7 +20,7 @@ LIBRARY=obFMU.so
 all: $(OBJECTS) $(LIBRARY)
 
 $(LIBRARY): $(OBJECTS)
-	$(CC) -g $(OBJECTS) $(CBITSFLAGS) $(INCLUDES) -shared -o $@
+	$(CPP) -g $(OBJECTS) $(CBITSFLAGS) $(INCLUDES) -shared -o $@
 
 %.o: %.cpp
 	$(CPP) -g $(CPPFLAGS) $(CBITSFLAGS) $(INCLUDES) -c $< -o $@
@@ -31,6 +31,19 @@ $(LIBRARY): $(OBJECTS)
 %.o: %.cc
 	$(CC) -g $(CCFLAGS) $(CBITSFLAGS) $(INCLUDES) -c $< -o $@
 
+# The test only needs the movement engine, not the FMU interface
+TEST=tests/test_random_seed
+TEST_OBJECTS=$(filter-out main.o ObFmu.o,$(OBJECTS))
+
+test: $(TEST)
+	./$(TEST)
+
+$(TEST): tests/test_random_seed.cpp $(TEST_OBJECTS)
+	$(CPP) -g $(CPPFLAGS) $(INCLUDES) $^ -o $@
+
+.PHONY: all test clean
+
 clean:
-	rm -f $(OBJECTS) $(LIBRARY)
+	rm -f $(OBJECTS) $(LIBRARY) $(TEST)
+	rm -rf $(TEST).dSYM
 

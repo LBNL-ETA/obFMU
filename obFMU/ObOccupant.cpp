@@ -4,6 +4,7 @@ namespace OB {
 
 	Occupant::Occupant(Object* parent):Object(parent) {
 		m_priority = 0; /// Default priority is 0
+		curMeetingTimeInDay = 0;
 	};
 
 	Occupant::~Occupant(){};

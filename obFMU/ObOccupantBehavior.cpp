@@ -109,7 +109,7 @@ namespace OB {
 
 		m_currentFMUSpace = NULL;
 		m_fFlagName="/FmuFlag.tmp";  /// An temp fil as an flag for movement calculation
-		std::srand((unsigned int)std::time(0)); // use current time as seed for random generator
+		std::srand((unsigned int)std::time(0)); // default seed; replaced in readObCoSim if a RandomSeed is given
 	};
 
 	OccupantBehavior::~OccupantBehavior(){
@@ -684,6 +684,10 @@ namespace OB {
 				if (!m_simulationSettings.readObXML(childElement, error)) {
 					error += "Fail to read the SimulationSettings element.\n";
 					return false;
+				}
+				/// Use the RandomSeed, if given, so that the results are repeatable
+				if (m_simulationSettings.hasRandomSeed()) {
+					std::srand(m_simulationSettings.getRandomSeed());
 				}
 			} else {
 				error += "Found unexpected element: (";
@@ -1637,7 +1641,11 @@ namespace OB {
 				}
 			}
 			//Random draw occupants and locate the occupants to meeting room
-			std::random_shuffle(occupants.begin(), occupants.end());
+			/// Fisher-Yates shuffle based on rand(), because std::random_shuffle does not use
+			/// the srand() seed in all standard libraries
+			for (size_t i = occupants.size(); i > 1; i--) {
+				std::swap(occupants[i - 1], occupants[rand() % i]);
+			}
 			for (int i = 0; i < numOfOccupants; i++) {
 				for (size_t j = 0; j < m_occupants.size(); j++) {
 					if (m_occupants[j]->getID().compare(occupants[i]) == 0) {

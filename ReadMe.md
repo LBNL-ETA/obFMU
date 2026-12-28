@@ -20,6 +20,21 @@ Traditionally, in building energy modeling (BEM) programs, occupant behavior (OB
 ###- run CMD, and move to the sub-folder: D:\obFMU_simulation\EnergyPlus\ and run EnergyPlus.exe
 
 
+# Repeatable Runs
+By default, the random number generator is seeded from the clock, so each run gives different results. To make a run repeatable, add the optional `RandomSeed` element to `SimulationSettings` in obCoSim.xml:
+
+```xml
+<SimulationSettings>
+  ...
+  <NumberofTimestepsPerHour>6</NumberofTimestepsPerHour>
+  <RandomSeed>42</RandomSeed>
+</SimulationSettings>
+```
+
+The seed is an integer from 0 to 4294967295. The same inputs and seed give the same results with the same build. Results can differ between platforms, because `rand()` differs between C++ standard libraries.
+
+To run the unit test on Linux or macOS, run `make test` in the obFMU folder.
+
 # Version History
 ## Version 0.1
 The working version based on Hongsan Sun's code.
